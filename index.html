@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Birthday Surprise</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+padding:0;
+background: linear-gradient(135deg,#7ec8ff,#a5d8ff,#d6f0ff);
+font-family: 'Pacifico', cursive;
+text-align:center;
+overflow-x:hidden;
+overflow-y:auto;
+}
+
+h1{
+font-size:60px;
+color:white;
+margin-top:80px;
+text-shadow:2px 2px 10px rgba(0,0,0,0.3);
+}
+
+.subtitle{
+color:white;
+font-size:22px;
+}
+
+.container{
+margin-top:40px;
+}
+
+.gift{
+display:inline-block;
+background:white;
+padding:25px;
+margin:20px;
+border-radius:15px;
+width:200px;
+transition:0.3s;
+box-shadow:0 10px 20px rgba(0,0,0,0.2);
+cursor:pointer;
+}
+
+.gift:hover{
+transform:scale(1.1) rotate(-2deg);
+}
+
+.giftText{
+color:#ff4fa3;
+font-size:20px;
+}
+
+.heart{
+position:absolute;
+font-size:24px;
+animation:fade 3s linear infinite;
+}
+
+@keyframes fade{
+0%{opacity:0; transform:scale(0.5);}
+50%{opacity:1;}
+100%{opacity:0; transform:scale(1.2);}
+}
+
+#questionPage{
+display:none;
+}
+
+.disabled{
+opacity:0.4;
+pointer-events:none;
+}
+
+#proposalBox{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+#proposalContent{
+background:white;
+padding:40px;
+border-radius:20px;
+text-align:center;
+}
+
+#essayPage{
+display:none;
+color:white;
+margin-top:60px;
+padding-bottom:150px;
+}
+
+#typingBox{
+padding:12px;
+font-size:18px;
+border-radius:10px;
+border:none;
+width:300px;
+}
+
+#essayText{
+margin-top:30px;
+font-size:26px;
+max-width:800px;
+margin-left:auto;
+margin-right:auto;
+line-height:1.7;
+}
+
+#backButton{
+display:none;
+margin-top:40px;
+font-size:22px;
+padding:15px 40px;
+border:none;
+border-radius:12px;
+background:white;
+color:#ff4fa3;
+cursor:pointer;
+font-family:'Pacifico', cursive;
+}
+
+button{
+font-family:'Pacifico', cursive;
+margin:10px;
+padding:10px 20px;
+font-size:20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+/* GIFT 3 */
+
+#quizPage{
+display:none;
+color:white;
+margin-top:60px;
+}
+
+#quizInput{
+width:420px;
+padding:18px;
+font-size:22px;
+border-radius:12px;
+border:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎉💖Happppppyyyyy Birthdayyyyyyy Babyyyyyyyyyy💖🎉</h1>
+<p class="subtitle">A few little surprises for my dear gargii.. ✨✨</p>
+
+<div class="container" id="mainPage">
+
+<div class="gift" onclick="openGift1()">
+<div class="giftbox">🎁</div>
+<p class="giftText">Yourrr 1st GIFT</p>
+</div>
+
+<div class="gift" onclick="openGift2()">
+<div class="giftbox">🎁</div>
+<p class="giftText">Yourrr 2nd GIFT</p>
+</div>
+
+<div class="gift" onclick="openGift3()">
+<div class="giftbox">🎁</div>
+<p class="giftText">Yourrr 3rd GIFT</p>
+</div>
+
+</div>
+
+<!-- Gift 1 -->
+
+<div id="questionPage">
+<h2 style="color:white">Choose a question ✨</h2>
+
+<div class="container">
+<div class="gift" id="q1" onclick="startQuestion(1)">
+<p class="giftText">Question 1</p>
+</div>
+
+<div class="gift" id="q2" onclick="startQuestion(2)">
+<p class="giftText">Question 2</p>
+</div>
+
+<div class="gift" id="q3" onclick="startQuestion(3)">
+<p class="giftText">Question 3</p>
+</div>
+</div>
+
+</div>
+
+<div id="proposalBox" onclick="closeProposal()">
+<div id="proposalContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<!-- Gift 2 -->
+
+<div id="essayPage">
+
+<h2>Type anything to unlock the message ✨</h2>
+
+<input id="typingBox" placeholder="start typing..." oninput="revealEssay()">
+
+<div id="essayText"></div>
+
+<button id="backButton" onclick="returnHome()">Back to Gifts 🎁</button>
+
+</div>
+
+<!-- Gift 3 -->
+
+<div id="quizPage">
+
+<h2 id="quizQuestion"></h2>
+
+<input id="quizInput" placeholder="Enter your answer">
+
+<br><br>
+
+<button onclick="submitAnswer()">Submit</button>
+
+<div id="quizResult" style="margin-top:30px;font-size:26px;"></div>
+
+<div id="quizEssay" style="margin-top:20px;font-size:30px;"></div>
+
+<button id="quizBack" onclick="returnFromQuiz()" style="display:none;">Back to Gifts 🎁</button>
+
+</div>
+
+<script>
+
+/* floating hearts */
+
+function createHeart(){
+
+const heart=document.createElement("div");
+heart.classList.add("heart");
+
+const emojis=["❤️","💖","💗","✨"];
+heart.innerText=emojis[Math.floor(Math.random()*emojis.length)];
+
+heart.style.left=Math.random()*100+"vw";
+heart.style.top=Math.random()*100+"vh";
+
+document.body.appendChild(heart);
+
+setTimeout(()=>{heart.remove();},3000);
+
+}
+
+setInterval(createHeart,400);
+
+/* ---------------- GIFT 1 (UNCHANGED) ---------------- */
+
+let noCount=0;
+let answered=[false,false,false];
+let currentQuestion=0;
+
+let questions=[
+'Do you <b>really</b> want to spend your life with someone like me?',
+'Do you <b>really</b> want to be my girlfriend for as long as it takes?',
+'Do you <b>really</b> want our names to be combined sometime?'
+];
+
+let noResponses=[
+"tu mna kr rhi h?",
+"ABHI BHI MNA KR RHI H?",
+"main mna krne ka option hi hta dunga(heehee)!!"
+];
+
+function resetQuestions(){
+answered=[false,false,false];
+document.getElementById("q1").classList.remove("disabled");
+document.getElementById("q2").classList.remove("disabled");
+document.getElementById("q3").classList.remove("disabled");
+}
+
+function openGift1(){
+resetQuestions();
+document.getElementById("mainPage").style.display="none";
+document.getElementById("questionPage").style.display="block";
+}
+
+function startQuestion(num){
+currentQuestion=num;
+noCount=0;
+
+document.getElementById("proposalBox").style.display="flex";
+
+document.getElementById("proposalContent").innerHTML=`
+
+<h2 id="question">${questions[num-1]}</h2>
+
+<button id="yesBtn" onclick="sayYes()">YES</button>
+<button id="noBtn" onclick="sayNo()">NO</button>
+
+`;
+}
+
+function sayYes(){
+answered[currentQuestion-1]=true;
+document.getElementById("q"+currentQuestion).classList.add("disabled");
+document.getElementById("proposalContent").innerHTML="<h2>💖 Thank youuu for saying YESSSS 💖</h2>";
+setTimeout(afterQuestion,2000);
+}
+
+function afterQuestion(){
+document.getElementById("proposalBox").style.display="none";
+if(answered.every(v=>v)){
+setTimeout(()=>{
+document.getElementById("mainPage").style.display="block";
+document.getElementById("questionPage").style.display="none";
+},2000);
+}
+}
+
+function sayNo(){
+noCount++;
+let yesBtn=document.getElementById("yesBtn");
+let noBtn=document.getElementById("noBtn");
+let q=document.getElementById("question");
+
+q.innerHTML=noResponses[noCount-1];
+
+yesBtn.style.fontSize=(20+noCount*10)+"px";
+noBtn.style.fontSize=(20-noCount*4)+"px";
+
+if(noCount>=3){
+noBtn.style.display="none";
+yesBtn.style.fontSize="40px";
+yesBtn.style.padding="20px 60px";
+}
+}
+
+function closeProposal(){
+document.getElementById("proposalBox").style.display="none";
+}
+
+/* ---------------- GIFT 2 (UNCHANGED) ---------------- */
+
+function openGift2(){
+document.getElementById("mainPage").style.display="none";
+document.getElementById("essayPage").style.display="block";
+}
+
+let essay=`hey love, HAPPYYY BIRTHDAYYYY!!!! i know this month wasn't that special to you but still i want you to know that no matter what hardships come i will be here for you my precious. This website that i made is not something which is appropriate to be called as a gift but i sure did some hardwork in preparing it okiee..(obv gpt ne bnayi h but still thodi mehnat maine bhi kri hi h love.) hey gargii i hope you live a prosperous and realllllyyyyy happppyyyyy life with me..(heehee) we both will spend our lives together alright(agr zyada emotion me bhe gya houn toh sorry) I LOVEE YOUU my babbyy girlll and no matter what come may i will never leave your side baba okkk so you too be with me and help this poor soul out a lil too(ik i dont share but still take care of me babyy okie..) now to end this i would again love to say HAPPPYYYYYY BIRTHHHDAAYYYYYY TO MY DEARRRR GARGIIIIII!!! YOU ARE NOW FINALLYYY SIXTEEEENNNNN!!!!!! LESSSSSGOOOOOO!!!!`;
+
+let finished=false;
+
+function revealEssay(){
+
+let typed=document.getElementById("typingBox").value.length;
+let revealLength=typed*4;
+
+let text=essay.substring(0,revealLength);
+
+document.getElementById("essayText").innerText=text;
+
+window.scrollTo({
+top:document.body.scrollHeight,
+behavior:"smooth"
+});
+
+if(revealLength>=essay.length && !finished){
+
+finished=true;
+
+setTimeout(()=>{
+document.getElementById("backButton").style.display="inline-block";
+},2000);
+
+}
+
+}
+
+function returnHome(){
+
+document.getElementById("essayPage").style.display="none";
+document.getElementById("mainPage").style.display="block";
+
+document.getElementById("typingBox").value="";
+document.getElementById("essayText").innerText="";
+document.getElementById("backButton").style.display="none";
+finished=false;
+
+}
+
+/* ---------------- GIFT 3 (MODIFIED) ---------------- */
+
+let quizQuestions=[
+"When is our anniversary (complete date with year and full month name.)?",
+"My favourite colour?",
+"My favourite sport(complete name)?",
+"Who do i hate the most?",
+"Who is my favourite person?"
+];
+
+let quizAnswers=[
+["20 november 2025"],
+["cyan"],
+["football"],
+["archie","archie dahiya"],
+["gargi","gargi sharma"]
+];
+
+let quizIndex=0;
+let score=0;
+
+function openGift3(){
+
+document.getElementById("mainPage").style.display="none";
+document.getElementById("quizPage").style.display="block";
+
+quizIndex=0;
+score=0;
+
+document.getElementById("quizResult").innerHTML="";
+document.getElementById("quizEssay").innerHTML="";
+document.getElementById("quizBack").style.display="none";
+
+showQuestion();
+
+}
+
+function showQuestion(){
+
+document.getElementById("quizQuestion").innerText=quizQuestions[quizIndex];
+document.getElementById("quizInput").value="";
+
+}
+
+function submitAnswer(){
+
+let user=document.getElementById("quizInput").value.toLowerCase().trim();
+
+if(quizAnswers[quizIndex].includes(user)){
+score++;
+}
+
+quizIndex++;
+
+if(quizIndex<quizQuestions.length){
+showQuestion();
+}
+else{
+showScore();
+}
+
+}
+
+function showScore(){
+
+let percent=(score/quizQuestions.length)*100;
+
+let message="";
+
+if(percent<=60){
+message="yaar ye umeed nhi thi";
+}
+else if(percent<=80){
+message="you can do better! cmonn";
+}
+else{
+message="LESGOO!!";
+}
+
+document.getElementById("quizResult").innerHTML="Score: "+percent+"%<br>"+message;
+
+if(percent<100){
+
+setTimeout(()=>{
+alert("cmonn babyy girll until you enter all correct answers your reward wont appear");
+openGift3();
+},2000);
+
+}
+else{
+
+document.getElementById("quizEssay").innerText="alright this para is not for your birthday so if you wanna skip you can okiee..soo this one is regarding my seriousness regarding you. Gargi you know i feel i can tell you anything that is bothering me but the thing is i dont wanna show myself weak infront of you(idk male coded h i guess..) and because of that i cant share everything with you but dont worry i am working on it and one day i'll get to the stage where i can literally tell you everything and anything but until that day comes please just manage with this dumbo okiee🙏🙏..but aside this i love you very much babyyyyyyyy more than anythingggggggg know that alwaysss okayyyyyy and d.o.n.t e.v.e.r t.h.i.n..k that i'll leave you bb cuz i wont E.V.E.R!!";
+
+document.getElementById("quizBack").style.display="inline-block";
+
+}
+
+}
+
+function returnFromQuiz(){
+document.getElementById("quizPage").style.display="none";
+document.getElementById("mainPage").style.display="block";
+}
+
+</script>
+
+</body>
+</html>
